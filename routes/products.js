@@ -26,6 +26,14 @@ router.get("/:id", async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+router.get("/manager/mine", authenticate, authorize("manager"), async (req, res, next) => {
+  try {
+    const store = await Store.findOne({ manager: req.user._id });
+    if (!store) return res.json([]);
+    res.json(await Product.find({ store: store._id }).populate("store").sort({ createdAt: -1 }));
+  } catch (error) { next(error); }
+});
+
 router.post("/", authenticate, authorize("manager", "admin"), async (req, res, next) => {
   try {
     let store = await Store.findOne({ manager: req.user._id });
@@ -50,6 +58,10 @@ router.delete("/:id", authenticate, authorize("manager", "admin"), async (req, r
   try {
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: "Product not found" });
+    if (req.user.role !== "admin") {
+      const store = await Store.findById(product.store);
+      if (!store || String(store.manager) !== String(req.user._id)) return res.status(403).json({ message: "Forbidden" });
+    }
     await product.deleteOne();
     res.json({ message: "Product deleted" });
   } catch (error) { next(error); }

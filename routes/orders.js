@@ -29,4 +29,27 @@ router.patch("/:id/status", authenticate, authorize("manager", "admin"), async (
     res.json(order);
   } catch (error) { next(error); }
 });
+
+router.patch("/:id/cancel", authenticate, authorize("customer"), async (req, res, next) => {
+  try {
+    const order = await Order.findOne({ _id: req.params.id, customer: req.user._id });
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    if (!["Pending", "Processing"].includes(order.status)) return res.status(400).json({ message: "Order can no longer be cancelled" });
+    order.status = "Cancelled";
+    await order.save();
+    res.json(order);
+  } catch (error) { next(error); }
+});
+
+router.post("/:id/payment/:result", authenticate, authorize("customer"), async (req, res, next) => {
+  try {
+    const order = await Order.findOne({ _id: req.params.id, customer: req.user._id });
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    if (!["success", "fail", "cancel"].includes(req.params.result)) return res.status(400).json({ message: "Invalid payment result" });
+    order.paymentStatus = req.body.status === "Paid" ? "Paid" : "Unpaid";
+    order.transactionId = req.body.transactionId;
+    await order.save();
+    res.json(order);
+  } catch (error) { next(error); }
+});
 export default router;
