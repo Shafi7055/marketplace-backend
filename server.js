@@ -4,6 +4,8 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import mongoose from "mongoose";
+import { MongoMemoryServer } from "mongodb-memory-server";
+import { seedDatabase } from "./seed.js";
 import authRoutes from "./routes/auth.js";
 import productRoutes from "./routes/products.js";
 import orderRoutes from "./routes/orders.js";
@@ -13,7 +15,18 @@ import adminRoutes from "./routes/admin.js";
 
 const app = express();
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173", credentials: true }));
+const allowedOrigins = new Set([
+  process.env.CLIENT_URL || "http://127.0.0.1:3011",
+  "http://localhost:3011",
+  "http://127.0.0.1:3011"
+]);
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) callback(null, true);
+    else callback(new Error("Origin not allowed"));
+  },
+  credentials: true
+}));
 app.use(express.json({ limit: "2mb" }));
 app.use(morgan("dev"));
 
@@ -27,7 +40,24 @@ app.use("/api/admin", adminRoutes);
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 app.use((err, _req, res, _next) => res.status(err.status || 500).json({ message: err.message || "Server error" }));
 
-const port = process.env.PORT || 5000;
-mongoose.connect(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/greenbasket")
+const port = process.env.PORT || 8011;
+let mongoServer;
+
+async function connectDatabase() {
+  if (process.env.MONGODB_URI) return mongoose.connect(process.env.MONGODB_URI);
+  mongoServer = await MongoMemoryServer.create();
+  await mongoose.connect(mongoServer.getUri());
+  await seedDatabase();
+}
+
+connectDatabase()
   .then(() => app.listen(port, () => console.log(`GreenBasket API listening on ${port}`)))
   .catch(error => { console.error(error); process.exit(1); });
+
+async function shutdown() {
+  await mongoose.disconnect();
+  await mongoServer?.stop();
+  process.exit(0);
+}
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
