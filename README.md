@@ -9,3 +9,17 @@ Express and MongoDB API for the GreenBasket grocery marketplace.
 3. Run `npm install`.
 4. Run `npm run seed` to create demo accounts and products.
 5. Run `npm run dev`.
+
+The API starts on `http://localhost:8011` by default and is available at the `/api` routes.
+
+## Environment
+
+Keep real credentials in the local `.env` file. `.env` is ignored by Git; commit only placeholders and safe defaults in `.env.example`.
+
+- `MONGODB_URI`: MongoDB or MongoDB Atlas connection string.
+- `JWT_SECRET`: Secret used to sign and verify application JWTs.
+- `JWT_EXPIRES_IN`: JWT lifetime, such as `7d`.
+- `CLIENT_URL`: Allowed frontend origin.
+- `GEMINI_API_KEY`: Optional key for the AI shopping assistant.
+
+Never commit database passwords, OAuth secrets, or authentication secrets.
