@@ -43,6 +43,7 @@ app.get("/api/health", (_req, res) => res.json({
   status: "ok",
   database: mongoose.connection.readyState === 1 ? "connected" : "unavailable"
 }));
+app.use("/api", (_req, res) => res.status(404).json({ message: "API route not found" }));
 app.use((err, _req, res, _next) => res.status(err.status || 500).json({ message: err.message || "Server error" }));
 
 const port = process.env.PORT || 8011;
