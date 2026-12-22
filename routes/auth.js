@@ -4,7 +4,11 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import { authenticate } from "../middleware/auth.js";
 const router = Router();
-const tokenFor = user => jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "7d" });
+const tokenFor = user => jwt.sign(
+  { id: user._id, role: user.role },
+  process.env.JWT_SECRET,
+  { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
+);
 
 router.post("/register", async (req, res, next) => {
   try {
