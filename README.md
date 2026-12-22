@@ -23,3 +23,12 @@ Keep real credentials in the local `.env` file. `.env` is ignored by Git; commit
 - `GEMINI_API_KEY`: Optional key for the AI shopping assistant.
 
 Never commit database passwords, OAuth secrets, or authentication secrets.
+
+## API route groups
+
+- `/api/auth`: registration, login, profile, and current-user endpoints.
+- `/api/products`: catalog browsing and product management.
+- `/api/orders`: checkout and order operations.
+- `/api/dashboard`: role-specific marketplace summaries.
+- `/api/admin`: administrative users, stores, and reporting.
+- `/api/health`: service health check.
