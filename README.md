@@ -32,3 +32,7 @@ Never commit database passwords, OAuth secrets, or authentication secrets.
 - `/api/dashboard`: role-specific marketplace summaries.
 - `/api/admin`: administrative users, stores, and reporting.
 - `/api/health`: service health check.
+
+## Health check
+
+`GET /api/health` reports whether the HTTP service is available and whether MongoDB is connected.
