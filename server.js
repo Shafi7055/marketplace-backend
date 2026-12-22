@@ -16,7 +16,9 @@ import adminRoutes from "./routes/admin.js";
 const app = express();
 app.use(helmet());
 const allowedOrigins = new Set([
-  process.env.CLIENT_URL || "http://127.0.0.1:3011",
+  process.env.CLIENT_URL || "http://localhost:3000",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
   "http://localhost:3011",
   "http://127.0.0.1:3011"
 ]);
@@ -37,7 +39,10 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/admin", adminRoutes);
 
-app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+app.get("/api/health", (_req, res) => res.json({
+  status: "ok",
+  database: mongoose.connection.readyState === 1 ? "connected" : "unavailable"
+}));
 app.use((err, _req, res, _next) => res.status(err.status || 500).json({ message: err.message || "Server error" }));
 
 const port = process.env.PORT || 8011;
