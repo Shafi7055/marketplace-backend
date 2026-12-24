@@ -12,6 +12,7 @@ import orderRoutes from "./routes/orders.js";
 import dashboardRoutes from "./routes/dashboard.js";
 import aiRoutes from "./routes/ai.js";
 import adminRoutes from "./routes/admin.js";
+import paymentRoutes, { webhookHandler } from "./routes/payments.js";
 
 const app = express();
 app.use(helmet());
@@ -29,6 +30,7 @@ app.use(cors({
   },
   credentials: true
 }));
+app.post("/api/payments/webhook", express.raw({ type: "application/json" }), webhookHandler);
 app.use(express.json({ limit: "2mb" }));
 app.use(morgan("dev"));
 
@@ -38,6 +40,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/payments", paymentRoutes);
 
 app.get("/api/health", (_req, res) => res.json({
   status: "ok",
