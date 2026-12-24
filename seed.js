@@ -7,10 +7,11 @@ import Product from "./models/Product.js";
 
 export async function seedDatabase() {
   await Promise.all([User.deleteMany({}), Store.deleteMany({}), Product.deleteMany({})]);
+  const demoPassword = await bcrypt.hash("asdASD", 12);
   const [admin, manager, customer] = await User.create([
-    { name: "GreenBasket Admin", email: "admin@greenbasket.com", password: await bcrypt.hash("Admin123", 12), role: "admin" },
-    { name: "Store Manager", email: "manager@greenbasket.com", password: await bcrypt.hash("Manager123", 12), role: "manager" },
-    { name: "Demo Customer", email: "customer@greenbasket.com", password: await bcrypt.hash("Customer123", 12), role: "customer" }
+    { name: "GreenBasket Admin", email: "admin@a.com", password: demoPassword, role: "admin" },
+    { name: "Store Manager", email: "srore@s.com", password: demoPassword, role: "manager" },
+    { name: "Demo Customer", email: "customer@c.com", password: demoPassword, role: "customer" }
   ]);
   const store = await Store.create({ name: "Fresh Valley Market", address: "Dhaka", manager: manager._id });
   const products = [
