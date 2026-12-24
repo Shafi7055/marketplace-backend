@@ -13,6 +13,7 @@ import dashboardRoutes from "./routes/dashboard.js";
 import aiRoutes from "./routes/ai.js";
 import adminRoutes from "./routes/admin.js";
 import paymentRoutes, { webhookHandler } from "./routes/payments.js";
+import uploadRoutes from "./routes/uploads.js";
 
 const app = express();
 app.use(helmet());
@@ -41,6 +42,7 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/uploads", uploadRoutes);
 
 app.get("/api/health", (_req, res) => res.json({
   status: "ok",
