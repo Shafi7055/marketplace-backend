@@ -6,6 +6,7 @@ const router = Router();
 
 router.get("/", async (req, res, next) => {
   try {
+    res.set("Cache-Control", "no-store");
     const { search, category, page = 1, limit = 12 } = req.query;
     const query = {};
     if (search) query.name = { $regex: search, $options: "i" };
