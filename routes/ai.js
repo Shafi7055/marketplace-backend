@@ -3,13 +3,15 @@ import Product from "../models/Product.js";
 
 const router = Router();
 
-function localCatalogReply(message, products) {
+function localCatalogReply(message, products, hasKey = false) {
   const lower = message.toLowerCase();
   const matched = products.filter(p =>
     lower.includes(p.name.toLowerCase()) ||
     lower.includes(p.category.toLowerCase()) ||
     (lower.includes("offer") || lower.includes("discount")) && p.discountedPrice && p.discountedPrice < p.price
   );
+
+  const keyHint = hasKey ? "" : "\n\n(Tip: Set GEMINI_API_KEY on the server for full conversational Gemini AI replies.)";
 
   if (lower.includes("weekly") || lower.includes("list") || lower.includes("essentials")) {
     const staples = products.filter(p => p.stock > 0).slice(0, 6)
@@ -26,11 +28,11 @@ function localCatalogReply(message, products) {
       const status = p.stock > 0 ? `${p.stock} in stock` : "currently out of stock";
       return `- ${p.name} [${p.category}, ${p.unit}] — ${price}, ${status}`;
     }).join("\n");
-    return `Here are matching items from GreenBasket right now:\n${lines}\n\n(Tip: Set GEMINI_API_KEY on the server for full conversational Gemini AI replies.)`;
+    return `Here are matching items from GreenBasket right now:\n${lines}${keyHint}`;
   }
 
   const featured = products.filter(p => p.stock > 0).slice(0, 4).map(p => `${p.name} (${p.unit})`).join(", ");
-  return `I'm GreenBasket's grocery assistant! I can help with weekly shopping lists, meal ingredients, product units, and alternatives. Popular in-stock items right now include: ${featured || "check the Shop page for live inventory"}.\n\n(Note: Configure GEMINI_API_KEY in backend .env to enable live Google Gemini responses.)`;
+  return `I'm GreenBasket's grocery assistant! I can help with weekly shopping lists, meal ingredients, product units, and alternatives. Popular in-stock items right now include: ${featured || "check the Shop page for live inventory"}.${keyHint}`;
 }
 
 router.post("/chat", async (req, res) => {
@@ -65,13 +67,14 @@ router.post("/chat", async (req, res) => {
     catalogContext || "(No products currently loaded)"
   ].join("\n");
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
   try {
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: "user", parts: [{ text: message }] }]
@@ -82,6 +85,12 @@ router.post("/chat", async (req, res) => {
     if (response.status === 429) {
       return res.status(429).json({ message: "AI assistant reached its rate limit. Please try again in a moment." });
     }
+    if (response.status === 503) {
+      return res.json({
+        reply: `${localCatalogReply(message, products, true)}\n\n(Gemini is temporarily busy, so I shared live catalog matches instead.)`,
+        source: "catalog-fallback"
+      });
+    }
     if (!response.ok) {
       return res.status(response.status).json({ message: data.error?.message || "AI provider error" });
     }
@@ -90,7 +99,10 @@ router.post("/chat", async (req, res) => {
       source: "gemini"
     });
   } catch {
-    res.status(503).json({ message: "AI service is temporarily unavailable." });
+    res.json({
+      reply: `${localCatalogReply(message, products, true)}\n\n(Gemini did not respond in time, so I shared live catalog matches instead.)`,
+      source: "catalog-fallback"
+    });
   }
 });
 

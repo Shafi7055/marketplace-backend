@@ -25,7 +25,7 @@
 
 - `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
-- `GEMINI_API_KEY` (optional `GEMINI_MODEL`, defaults to `gemini-2.0-flash`)
+- `GEMINI_API_KEY` (optional `GEMINI_MODEL`, defaults to `gemini-3.8-flash`)
 - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
 - `IMGBB_API_KEY`
 
