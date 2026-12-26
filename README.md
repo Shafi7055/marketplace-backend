@@ -56,6 +56,13 @@ src/
 3. Run `npm run seed` to populate demo users, store, products, and sample orders.
 4. Run `npm run dev` (starts on `http://localhost:8011`).
 
+## Deployment
+
+1. Import `Shafi7055/marketplace-backend` into Render as a Blueprint. The root `render.yaml` configures the Node web service and `/api/health` check.
+2. Provide `MONGODB_URI` for a persistent MongoDB deployment and `CLIENT_URL` for the Vercel frontend origin (no trailing slash). Render generates `JWT_SECRET`.
+3. Add optional integrations such as `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `IMGBB_API_KEY`, and `GEMINI_API_KEY` in the Render dashboard's environment settings. Never commit production credentials.
+4. Copy the Render service URL, append `/api`, and set it as `VITE_API_URL` in the Vercel frontend project. Redeploy the frontend, then update Render's `CLIENT_URL` to the final Vercel origin.
+
 ## Environment Variables
 
 - `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`
