@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+
 const productSchema = new mongoose.Schema({
   name: { type: String, required: true },
   description: String,
@@ -10,4 +11,5 @@ const productSchema = new mongoose.Schema({
   stock: { type: Number, default: 0 },
   store: { type: mongoose.Schema.Types.ObjectId, ref: "Store", required: true }
 }, { timestamps: true });
+
 export default mongoose.model("Product", productSchema);

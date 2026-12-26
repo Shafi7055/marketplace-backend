@@ -1,8 +1,43 @@
 # GreenBasket — Backend API
 
-**Purpose:** Express.js and MongoDB REST API powering **GreenBasket**, a smart grocery marketplace and delivery platform connecting customers, store managers, and administrators.
+**Purpose:** Express.js and MongoDB REST API powering **GreenBasket**, organized using a clean **modular layered architecture** (`route → controller → service → repository`).
 
 **Live URL:** _Add your deployed API URL here (e.g., https://your-api.onrender.com)_
+
+## Architecture
+
+```text
+server.js                     # Thin entry shim -> src/server.js
+seed.js                       # Database seed script
+src/
+├── app.js                    # Express app, middleware, module route mounting
+├── server.js                 # Database connection, server listen, graceful shutdown
+├── config/
+│   ├── env.js                # Centralized environment config & CORS origins
+│   └── db.js                 # MongoDB / In-memory MongoDB connection helpers
+├── middleware/
+│   ├── auth.middleware.js    # JWT authentication & role authorization
+│   ├── error.middleware.js   # 404 & centralized error handlers
+│   └── upload.middleware.js  # Multer memory upload validator
+├── utils/
+│   ├── apiError.js           # Custom HTTP error class
+│   ├── asyncHandler.js       # Async Express route wrapper
+│   └── jwt.js                # JWT sign/verify helpers
+├── models/
+│   ├── User.js
+│   ├── Store.js
+│   ├── Product.js
+│   └── Order.js
+└── modules/
+    ├── auth/       (auth.route, auth.controller, auth.service, auth.repository)
+    ├── products/   (products.route, products.controller, products.service, products.repository)
+    ├── orders/     (orders.route, orders.controller, orders.service, orders.repository)
+    ├── payments/   (payments.route, payments.controller, payments.service, payments.repository)
+    ├── dashboard/  (dashboard.route, dashboard.controller, dashboard.service, dashboard.repository)
+    ├── admin/      (admin.route, admin.controller, admin.service, admin.repository)
+    ├── ai/         (ai.route, ai.controller, ai.service, ai.repository)
+    └── uploads/    (uploads.route, uploads.controller, uploads.service, uploads.repository)
+```
 
 ## Key Features
 
@@ -11,7 +46,7 @@
 - **Server-Verified Orders & Stock Management:** Recalculates subtotal, discount savings, delivery charge (free over ৳1,000), and final payable total from live DB prices; decrements/restores stock automatically.
 - **Stripe Checkout & Webhook Integration:** Creates checkout sessions, verifies sessions on return, and updates `paymentStatus`, `transactionId`, and `paidAt` timestamps via webhook.
 - **MongoDB Aggregation Analytics:** Role-specific dashboards (`admin`, `manager`, `customer`) return live statistics plus chart datasets (`ordersByStatus`, `revenueByDay`, `stockBreakdown`).
-- **AI Grocery Shopping Assistant:** Google Gemini integration enriched with the live product catalog (with catalog-aware fallback when `GEMINI_API_KEY` is absent).
+- **AI Grocery Shopping Assistant:** Google Gemini integration (`gemini-3.8-flash` default) enriched with the live product catalog, with timeout & busy catalog-aware fallback.
 - **Image Uploads:** Multer + ImgBB upload endpoint for store managers and admins.
 
 ## Setup

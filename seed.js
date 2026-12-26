@@ -1,10 +1,10 @@
 import "dotenv/config";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import User from "./models/User.js";
-import Store from "./models/Store.js";
-import Product from "./models/Product.js";
-import Order from "./models/Order.js";
+import User from "./src/models/User.js";
+import Store from "./src/models/Store.js";
+import Product from "./src/models/Product.js";
+import Order from "./src/models/Order.js";
 
 export async function seedDatabase() {
   await Promise.all([
