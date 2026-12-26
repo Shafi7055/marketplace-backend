@@ -30,6 +30,10 @@ export const paymentsService = {
       cancel_url: `${env.clientUrl}/payment/cancel?order_id=${order._id}`
     });
 
+    if (!session.url) {
+      throw new ApiError(502, "Stripe did not return a hosted checkout URL");
+    }
+
     return { url: session.url, sessionId: session.id };
   },
 
